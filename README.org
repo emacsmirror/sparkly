@@ -1,0 +1,446 @@
+#+title: Sparkly
+#+options: prop:nil  num:nil  eval:no  -:nil  toc:nil
+#+toc: headlines t
+
+* A note on spacing
+:PROPERTIES:
+:custom_id:          a-note-on-spacing
+:END:
+
+Visual spacing between the lines of multiline sparks can vary from none to tiny to pronounced.
+- When none, you can't quite see where one line ends and the other begins.
+  This may or may not be desirable, depending on taste and use case.
+- A division between columns might also be noticeable.
+
+The monospace font being used is the main reason for such differences. Try them out.
+
+/In browsers, interline spacing might look particularly large./
+
+* Overview
+:PROPERTIES:
+:custom_id:          overview
+:END:
+
+With Sparkly you can create multiline sparks such as these ones:
+
+#+begin_src emacs-lisp :exports code :eval no
+(sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
+                38 32 79 50 28 84 19 71 69 39 93 75
+                10 58 20 97 49 44 59 23 07 81 64 06))
+=> "\
+                            ▁
+   ▄  ▁                ▅    █
+   █  █           ▄    █    █     ▁
+   █  █▇       ▇  █    █▃   █     █
+   █▁ ██       █  █ ▇▅ ██   █     █
+   ██ ██       █  █ ██ ██ ▂ █  ▃  ██
+   ██ ██       █▂ █ ██ ██ █ █▁ █  ██
+   ██ ██  ▆ ▃  ██ █ ██ ██ █ ██▄█  ██
+   ██▃██ ▆█ █▆ ██ █ ██▇██ █ ████  ██
+   ████████▂█████▄█ █████ █ ████  ██
+   ████████████████▃█████ █▄████▇ ██
+ ▆▇██████████████████████▂███████ ██
+▃████████████████████████████████▇██▆"
+#+end_src
+
+which you could also fit in, say, exactly four lines:
+
+#+begin_src emacs-lisp :exports code :eval no
+(sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
+                38 32 79 50 28 84 19 71 69 39 93 75
+                10 58 20 97 49 44 59 23 07 81 64 06)
+            :lns 4)
+=> "\
+   ▆  ▅▂       ▂  ▄    ▇▁   █     ▃
+   █▅ ██       █  █ ▇▇ ██ ▃ █  ▃  █▅
+   ██▄██▃▅▇▁▆▅▃██▁█ ██▅██ █ ██▇█  ██
+▁▅▅████████████████▆█████▃█▇█████▂██▂"
+#+end_src
+
+or just one, making it a "traditional sparkline":
+
+#+begin_src emacs-lisp :exports code :eval no
+(sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
+                38 32 79 50 28 84 19 71 69 39 93 75
+                10 58 20 97 49 44 59 23 07 81 64 06)
+            :lns 1)
+=> "\
+_▁▁█▅▃▇▇▃▃▄▂▄▃▃▇▄▂▇▂▆▆▃█▆▁▅▂█▄▄▅▂▁▇▅_"
+#+end_src
+
+Parameters can be adjusted. If, for example, we run the following:
+
+#+begin_src emacs-lisp :exports code :eval no
+(sparkly-vs '(5 10 20))
+(sparkly-vs '(5 10 20) :fit t)
+(sparkly-vs '(5 10 20) :lns 2)
+(sparkly-vs '(5 10 20) :lns 2 :lim 1)
+(sparkly-vs '(2 2.5 3) :fac 1)
+#+end_src
+
+we get, respectively, these (shown side by side for comparison):
+
+#+begin_example
+  ▄    █                ▄█
+ ▂█   ▄█    █          ███
+▅██  ▆██  ▄██  ▂▄█     ███
+#+end_example
+
+See [[#sparkly-vs][sparkly-vs]] below for more details.
+
+* Installation
+:PROPERTIES:
+:custom_id:          install
+:END:
+
+See my page [[https://flandrew.srht.site/listful/software.html][Software]] for the most up-to-date instructions on how to download and install any of my Emacs packages.
+
+Having downloaded and installed the package and its dependencies, adapt the configurations below to your =init.el= file.
+
+#+begin_src emacs-lisp :exports code :eval no
+(use-package sparkly :demand t)
+#+end_src
+
+Alternatively, if you don't have =use-package=:
+#+begin_src emacs-lisp :exports code :eval no
+(require 'sparkly)
+#+end_src
+
+* Summary of callables
+:PROPERTIES:
+:custom_id:          summary-of-callables
+:END:
+
+Here's an overview of this package's callables:
+
+#+results:
+| Function           | Summary                                               |
+|--------------------+-------------------------------------------------------|
+| [[#sparkly-vi][sparkly-vi]]         | Insert vertical sparks from LIST at line below point. |
+| [[#sparkly-vs][sparkly-vs]]         | Create vertical multiline sparks string from LIST.    |
+|--------------------+-------------------------------------------------------|
+| [[#sparkly-see-readme][sparkly-see-readme]] | Open sparkly's README.org file.                       |
+| [[#sparkly-see-news][sparkly-see-news]]   | See the News in sparkly's README.org file.            |
+|--------------------+-------------------------------------------------------|
+
+They're described in more detail below.
+
+#+results:
+
+* Functions
+
+** Vertical multiline sparks
+
+Given a list, create its corresponding vertical multiline sparks.
+- [[#sparkly-vi][sparkly-vi]] inserts the string
+- [[#sparkly-vs][sparkly-vs]] returns the string
+
+*** sparkly-vi =(list &optional key-1 value-1 key-2 value-2 ...)=
+:PROPERTIES:
+:CUSTOM_ID:          sparkly-vi
+:END:
+
+Insert vertical sparks from LIST at line below point.
+
+Return nil. See [[#sparkly-vs][sparkly-vs]] for KEYS.
+
+If =aggressive-indent-mode= is on, turn it off while inserting.
+Autodetect where point is before inserting, and open lines
+accordingly.
+
+*** sparkly-vs =(list &optional key-1 value-1 key-2 value-2 ...)=
+:PROPERTIES:
+:CUSTOM_ID:          sparkly-vs
+:END:
+
+Create vertical multiline sparks string from LIST.
+
+All elements of LIST must be numbers. Negative ones will be
+flattened to zero.
+
+The following KEYS are available:
+
+| KEY  | Explanation             | Default |
+|------+-------------------------+---------|
+| =:fac= | Stretching factor       | 0.125   |
+| =:lns= | Number of lines         | nil     |
+| =:fit= | Whether to round up     | nil     |
+| =:lim= | Maximum number of lines | nil     |
+
+Constraints:
+- =:fac= and =:lns= are mutually exclusive
+- values of =:fac=, =:lns=, and =:lim= must be positive numbers
+- value of =:fit= must be a boolean
+
+Details:
+- =:fac= is a stretching factor to apply to all numbers of the list.
+
+- =:lns= is the exact number of lines to be occupied by the maximum
+  number of the list.
+
+- =:fit= is whether to round up =:lns= to the next integer.
+
+- =:lim= is the maximum number of lines allowed;
+  this is particularly useful if the input is variable and you want
+  to impose a ceiling on how many lines it might end up displaying.
+
+Here's how these values are parsed from input:
+- First, if =:lns= is nil, then:
+  - If =:fac= is nil, set it to ⅛ (= .125).
+  - Set =:lns= as (* max =:fac=), where max is the LIST's maximum.
+
+- Then, if =:fit= is t, round up =:lns= to the next integer.
+
+- Then, if =:lim= is non-nil, set =:lns= to the minimum value between
+  =:lim= and =:lns=.
+
+- Finally, set =:fac= to (/ =:lns= max 1.0)
+
+This value of =:fac= is then applied to all the numbers.
+
+#+name: examples-sparkly-vs
+#+begin_src emacs-lisp :exports code :eval no
+  ;;;; The 4 fills half of the line: 4 = ½*8
+  (sparkly-vs '(2 3 4))         => "▂▃▄"
+
+  ;;;; Stretched so that 4 reaches the top of the line
+  (sparkly-vs '(2 3 4) :fit t)  => "▄▆█"
+
+  ;;;; Same as above, because automatically numlines=1
+  (sparkly-vs '(2 3 4) :lns 1)  => "▄▆█"
+
+  ;;;; Stretched to fill three lines
+  (sparkly-vs '(2 3 4) :lns 3)  => "\
+ ▂█
+▄██
+███"
+
+  ;;;; Stretched to max-value-of-seq lines
+  (sparkly-vs '(2 3 4) :fac 1)  => "\
+  █
+ ██
+███
+███"
+
+  ;;;; The 9s automatically span to a second line
+  (sparkly-vs '(3 1 4 1 5 9 2 6 5 3 5 8 9 7 9 3 2 3 8 4 6 2 6 4 3 3
+                  8 3 2 7 9 5 0 2 8 8 4 1 9 7 1 6 9 3 9 9 3 7 5 1 0
+                  5 8 2 0 9 7 4 9 4 4 5 9 2 3 0 7 8 1 6 4 0 6 2 8 6))
+  => "\
+     ▁      ▁ ▁               ▁       ▁   ▁ ▁▁         ▁  ▁   ▁
+▃▁▄▁▅█▂▆▅▃▅██▇█▃▂▃█▄▆▂▆▄▃▃█▃▂▇█▅_▂██▄▁█▇▁▆█▃██▃▇▅▁_▅█▂_█▇▄█▄▄▅█▂▃_▇█▁▆▄_▆▂█▆"
+
+  ;;;; Here it automatically uses 13 lines: 97 = (12+⅛)*8
+  (sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
+                  38 32 79 50 28 84 19 71 69 39 93 75
+                  10 58 20 97 49 44 59 23 07 81 64 06))
+  ;;;;                      ⮯
+  => "\
+                            ▁
+   ▄  ▁                ▅    █
+   █  █           ▄    █    █     ▁
+   █  █▇       ▇  █    █▃   █     █
+   █▁ ██       █  █ ▇▅ ██   █     █
+   ██ ██       █  █ ██ ██ ▂ █  ▃  ██
+   ██ ██       █▂ █ ██ ██ █ █▁ █  ██
+   ██ ██  ▆ ▃  ██ █ ██ ██ █ ██▄█  ██
+   ██▃██ ▆█ █▆ ██ █ ██▇██ █ ████  ██
+   ████████▂█████▄█ █████ █ ████  ██
+   ████████████████▃█████ █▄████▇ ██
+ ▆▇██████████████████████▂███████ ██
+▃████████████████████████████████▇██▆"
+
+  ;;;; We can stretch it so that 97 reaches the top of the 13th line
+  (sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
+                  38 32 79 50 28 84 19 71 69 39 93 75
+                  10 58 20 97 49 44 59 23 07 81 64 06)
+              :fit t) ;;;;  ⮯
+  => "\
+   ▃                   ▄    █
+   █  ▇           ▂    █    █
+   █  █▅       ▅  █    █    █     ▇
+   █  ██       █  █ ▄▂ ██   █     █
+   █▆ ██       █  █ ██ ██   █     █▅
+   ██ ██       █  █ ██ ██ ▆ █  ▇  ██
+   ██ ██  ▁    █▆ █ ██ ██ █ █▅ █  ██
+   ██ ██ ▁█ ▆▁ ██ █ ██▂██ █ ██▇█  ██
+   ██▆██▂██ ██▂██ █ █████ █ ████  ██
+   ████████▄█████▆█ █████ █ ████▁ ██
+   ████████████████▄█████ █▅█████ ██
+ ▇███████████████████████▃███████ ██
+▃███████████████████████████████████▆"
+
+  ;;;; Here we fit the max value (97) to exactly four lines
+  (sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
+                  38 32 79 50 28 84 19 71 69 39 93 75
+                  10 58 20 97 49 44 59 23 07 81 64 06)
+              :lns 4) ;;;;  ⮯
+  => "\
+   ▆  ▅▂       ▂  ▄    ▇▁   █     ▃
+   █▅ ██       █  █ ▇▇ ██ ▃ █  ▃  █▅
+   ██▄██▃▅▇▁▆▅▃██▁█ ██▅██ █ ██▇█  ██
+▁▅▅████████████████▆█████▃█▇█████▂██▂"
+
+  ;;;; And here we fit it to a single line
+  (sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
+                  38 32 79 50 28 84 19 71 69 39 93 75
+                  10 58 20 97 49 44 59 23 07 81 64 06)
+              :lns 1) ;;;;  ⮯
+  =>  "\
+_▁▁█▅▃▇▇▃▃▄▂▄▃▃▇▄▂▇▂▆▆▃█▆▁▅▂█▄▄▅▂▁▇▅_"
+
+  ;;;; "Natural" sizes with :fac 1
+  (let* ((π float-pi)  ; 3.141592653589793
+         (e float-e)   ; 2.718281828459045
+         (m (* π e))   ; 8.539734222673566
+         (s (+ π e))   ; 5.859874482048838
+         (q (/ π e))   ; 1.155727349790922
+         (d (- π e))   ; 0.423310825130748
+         (l (list π e 0
+                  m s 0
+                  q d 0
+                  4 2 0)))
+    (sparkly-vs l :fac 1))
+  => "\
+   ▄
+   █
+   █
+   █▇
+   ██
+▁  ██    █
+█▆ ██    █
+██ ██ ▁  ██
+██_██_█▃_██_"
+
+  ;;;; Additional simple examples
+  ;;;;; Naturally uses 2.5 lines
+  (sparkly-vs '(5 10 20)) => "\
+  ▄
+ ▂█
+▅██"
+
+  ;;;;; Still 2.5 lines
+  (sparkly-vs '(5 10 20) :lim 3) => "\
+  ▄
+ ▂█
+▅██"
+
+  ;;;;; Stretched to exactly 3
+  (sparkly-vs '(5 10 20) :fit t) => "\
+  █
+ ▄█
+▆██"
+  (sparkly-vs '(5 10 20) :lns 3) => "\
+  █
+ ▄█
+▆██"
+
+  ;;;;; Compressed to exactly 2
+  (sparkly-vs '(5 10 20) :lim 2) => "\
+  █
+▄██"
+  (sparkly-vs '(5 10 20) :lns 2) => "\
+  █
+▄██"
+
+  ;;;;; Compressed to exactly 1
+  (sparkly-vs '(5 10 20) :lns 1) => "▂▄█"
+
+  ;;;; Special cases
+  ;;;;; Arg :lns need not be an integer
+  (sparkly-vs '(1 6 2) :lns 1)    => "▁█▃"
+  (sparkly-vs '(1 6 2) :lns .6)   => "▁▅▂"
+  (sparkly-vs '(1 6 2) :lns .001) => "___"
+  (sparkly-vs '(1 6 2) :lns (sqrt 2)) => "\
+ ▃
+▂█▄"  ;<-- max value 6 occupies ~√2 lines
+  (sparkly-vs '(1 6 2) :lns float-pi) => "\
+ ▁
+ █
+ █
+▄██"  ;<-- max value 6 occupies ~π lines
+
+  ;;;;; Zero shows as an underscore
+  (sparkly-vs '( 0  2  4)) => "_▂▄"
+  (sparkly-vs '( 2  0  4)) => "▂_▄"
+  (sparkly-vs '( 2  4  0)) => "▂▄_"
+
+  ;;;;; Negative numbers are flattened to zero
+  (sparkly-vs '(-5  2  4)) => "_▂▄"
+  (sparkly-vs '( 2 -5  4)) => "▂_▄"
+  (sparkly-vs '( 2  4 -5)) => "▂▄_"
+
+  ;;;;; Empty list returns empty string
+  (sparkly-vs '())         => ""
+  (sparkly-vs '() :lns 2)  => ""
+  (sparkly-vs '() :lim 2)  => ""
+  (sparkly-vs '() :fit t)  => ""
+
+  ;;;; Errors
+  (sparkly-vs  [5 20] :lns 4 :fac 1) !!> error ; not a list
+  (sparkly-vs '(5 20) :lns 4 :fac 1) !!> error ; mutually exclusive
+  (sparkly-vs '(5 20) :fit 2)        !!> error ; not a boolean
+  (sparkly-vs '(5 20) :lns 0)        !!> error ; ≤ 0
+  (sparkly-vs '(5 20) :fac 0)        !!> error
+  (sparkly-vs '(5 20) :lim 0)        !!> error
+  (sparkly-vs '(5 20) :lns -1)       !!> error
+  (sparkly-vs '(5 20) :fac -1)       !!> error
+  (sparkly-vs '(5 20) :lim -1)       !!> error
+#+end_src
+
+* Commands
+
+** See README
+
+Commands to open sparkly's README.org. Optionally, find things in it.
+
+*** sparkly-see-readme =(&optional heading narrow)=
+:PROPERTIES:
+:CUSTOM_ID:          sparkly-see-readme
+:END:
+
+Open sparkly's README.org file.
+
+Search for the file in sparkly.el's directory.
+
+If found, open it read-only.
+
+If optional argument HEADING is passed, try to navigate to the
+heading after opening it. HEADING should be a string.
+
+If optional argument NARROW is non-nil, narrow to that heading.
+This argument has no effect if HEADING is nil or not found.
+
+*** sparkly-see-news =()=
+:PROPERTIES:
+:CUSTOM_ID:          sparkly-see-news
+:END:
+
+See the News in sparkly's README.org file.
+
+* Contributing
+:PROPERTIES:
+:custom_id:          contributing
+:END:
+
+See my page [[https://flandrew.srht.site/listful/software.html][Software]] for information about how to contribute to any of my Emacs packages.
+
+* News
+:PROPERTIES:
+:custom_id:          news
+:END:
+** 0.2.0 (unreleased — not yet tagged)
+*** Release
+
+* License
+:PROPERTIES:
+:custom_id:          license
+:END:
+This project follows the [[https://reuse.software/][REUSE]] [[https://reuse.software/spec][Specification]] ([[https://reuse.software/faq][FAQ]]), which in turn is built upon [[https://spdx.org][SPDX]].
+
+Therefore, license and copyright information can be found in:
+- each file's comment header, or
+- an adjacent file of the same name with the additional extension =.license=, or
+- the =.reuse/dep5= file
+
+The full text of the licenses can be found in the =LICENSES= subdirectory.
