@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2023-11-12
-;; Updated:   2025-01-09
+;; Updated:   2025-01-12
 ;; Keywords:  extensions
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.2.0
+;; Package-Version:  0.2.0.1-git
 ;; Package-Requires: ((emacs "25.1") (dash "2.18") (s "1.4"))
 ;;---------------------------------------------------------------------------
 
@@ -96,7 +96,6 @@
 (defmacro sparkly--describe (str)
   "Describe with string STR the contents under this heading.
 Think of it as a docstring for the headings of your elisp files.
-
 For the full docstring, look for ‘orgreadme-fy-describe’ in the
 package ‘orgreadme-fy’."
   (declare (indent 0))
@@ -113,7 +112,9 @@ package ‘orgreadme-fy’."
 
 (defun sparkly-vi (list &rest args)
   "Insert vertical sparks from LIST at line below point.
-Return nil. See ‘sparkly-vs’ for KEYS.
+Return nil.
+
+Optional key–value ARGS may be passed. See ‘sparkly-vs’ for KEYS.
 
 If ‘aggressive-indent-mode’ is on, turn it off while inserting.
 Autodetect where point is before inserting, and open lines
@@ -126,6 +127,8 @@ accordingly.
   "Create vertical multiline sparks string from LIST.
 All elements of LIST must be numbers. Negative ones will be
 flattened to zero.
+
+Optional key–value ARGS may be passed.
 
 The following KEYS are available:
 
@@ -189,8 +192,8 @@ This value of `:fac' is then applied to all the numbers.
                           (nreverse sparks))))))
 
 (defun sparkly--parse (list &rest args)
-  "Parse LIST and KEYS. Return (LNS . FAC).
-See ‘sparkly-vs’ for KEYS.
+  "Parse LIST. Return (LNS . FAC).
+Optional key–value ARGS may be passed. See ‘sparkly-vs’ for KEYS.
 \n(fn LIST &optional KEY-1 VALUE-1 KEY-2 VALUE-2 ...)"
   (-let [(&plist :fac :fit :lim :lns) args]
     ;; Check for errors
