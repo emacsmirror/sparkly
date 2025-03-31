@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2023-11-12
-;; Updated:   2025-01-12
+;; Updated:   2025-03-31
 ;; Keywords:  extensions
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.2.0.1
+;; Package-Version:  0.2.0.2-git
 ;; Package-Requires: ((emacs "25.1") (dash "2.18") (s "1.4"))
 ;;---------------------------------------------------------------------------
 

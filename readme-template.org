@@ -149,6 +149,20 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 ** 0.2.0
 *** Release
 
+* See also
+:PROPERTIES:
+:custom_id:          see-also
+:END:
+
+** Other packages
+:PROPERTIES:
+:custom_id:          other-packages
+:END:
+
+You can integrate =sparkly-vs='s examples into Helpful or Help buffers with another package of mine called [[https://flandrew.srht.site/listful/sw-emacs-democratize.html][Democratize]], which can also integrate examples from =xht=, =dash=, =s=, =f=, and native Emacs libraries.
+
+And with [[https://flandrew.srht.site/listful/sw-emacs-sparkly-stats.html][Sparkly Stats]] you can create statistics and sparks from daily data.
+
 * License
 :PROPERTIES:
 :custom_id:          license
