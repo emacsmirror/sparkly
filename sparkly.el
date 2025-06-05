@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2023-11-12
-;; Updated:   2025-03-31
+;; Updated:   2025-06-05
 ;; Keywords:  extensions
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.2.0.2
+;; Package-Version:  0.2.1-git
 ;; Package-Requires: ((emacs "25.1") (dash "2.18") (s "1.4"))
 ;;---------------------------------------------------------------------------
 
@@ -206,11 +206,11 @@ Optional key–value ARGS may be passed. See ‘sparkly-vs’ for KEYS.
           (error "%s, if given, must be a positive number" var)))
     ;; Produce output
     (let ((max (-max list)))
-      (or   lns (setq fac (or fac (/ 1.0 8))
-                      lns (* max fac)))
+      (setq fac (or fac (/ 1.0 8)))
+      (or   lns (setq lns (if (= max 0) 1 (* max fac))))
       (when fit (setq lns (ceiling lns)))
       (when lim (setq lns (min lim lns)))
-      (setq fac (/ lns max 1.0))
+      (when (> max 0) (setq fac (/ lns max 1.0)))
       (cons lns fac))))
 
 (defun sparkly--smart-insert (string)
