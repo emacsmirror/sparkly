@@ -146,7 +146,7 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :PROPERTIES:
 :custom_id:          news
 :END:
-** 0.2.1 (unreleased — not yet tagged)
+** 0.2.1
 An input list can now have only zeros.
 *** Bug fixes
 **** List of 0s is now valid input
