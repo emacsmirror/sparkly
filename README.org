@@ -1,10 +1,10 @@
+#+options: prop:nil  num:nil  eval:no  -:nil  toc:nil  timestamp:nil
 #+title: Sparkly
-#+options: prop:nil  num:nil  eval:no  -:nil  toc:nil
 #+toc: headlines t
 
 * A note on spacing
 :PROPERTIES:
-:custom_id:          a-note-on-spacing
+:custom_id:     a-note-on-spacing
 :END:
 
 Visual spacing between the lines of multiline sparks can vary from none to tiny to pronounced.
@@ -18,7 +18,7 @@ The monospace font being used is the main reason for such differences. Try them 
 
 * Overview
 :PROPERTIES:
-:custom_id:          overview
+:custom_id:     overview
 :END:
 
 With Sparkly you can create multiline sparks such as these ones:
@@ -90,7 +90,7 @@ See [[#sparkly-vs][sparkly-vs]] below for more details.
 
 * Installation
 :PROPERTIES:
-:custom_id:          install
+:custom_id:     install
 :END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for the most up-to-date instructions on how to download and install any of my Emacs packages.
@@ -108,7 +108,7 @@ Alternatively, if you don't have =use-package=:
 
 * Summary of callables
 :PROPERTIES:
-:custom_id:          summary-of-callables
+:custom_id:     summary-of-callables
 :END:
 
 Here's an overview of this package's callables:
@@ -137,12 +137,14 @@ Given a list, create its corresponding vertical multiline sparks.
 
 *** sparkly-vi =(list &optional key-1 value-1 key-2 value-2 ...)=
 :PROPERTIES:
-:CUSTOM_ID:          sparkly-vi
+:CUSTOM_ID:     sparkly-vi
 :END:
 
 Insert vertical sparks from LIST at line below point.
 
-Return nil. See [[#sparkly-vs][sparkly-vs]] for KEYS.
+Return nil.
+
+Optional key–value ARGS may be passed. See [[#sparkly-vs][sparkly-vs]] for KEYS.
 
 If =aggressive-indent-mode= is on, turn it off while inserting.
 Autodetect where point is before inserting, and open lines
@@ -150,13 +152,15 @@ accordingly.
 
 *** sparkly-vs =(list &optional key-1 value-1 key-2 value-2 ...)=
 :PROPERTIES:
-:CUSTOM_ID:          sparkly-vs
+:CUSTOM_ID:     sparkly-vs
 :END:
 
 Create vertical multiline sparks string from LIST.
 
 All elements of LIST must be numbers. Negative ones will be
 flattened to zero.
+
+Optional key–value ARGS may be passed.
 
 The following KEYS are available:
 
@@ -364,6 +368,7 @@ _▁▁█▅▃▇▇▃▃▄▂▄▃▃▇▄▂▇▂▆▆▃█▆▁▅�
   (sparkly-vs '( 0  2  4)) => "_▂▄"
   (sparkly-vs '( 2  0  4)) => "▂_▄"
   (sparkly-vs '( 2  4  0)) => "▂▄_"
+  (sparkly-vs '( 0  0  0)) => "___"
 
   ;;;;; Negative numbers are flattened to zero
   (sparkly-vs '(-5  2  4)) => "_▂▄"
@@ -396,7 +401,7 @@ Commands to open sparkly's README.org. Optionally, find things in it.
 
 *** sparkly-see-readme =(&optional heading narrow)=
 :PROPERTIES:
-:CUSTOM_ID:          sparkly-see-readme
+:CUSTOM_ID:     sparkly-see-readme
 :END:
 
 Open sparkly's README.org file.
@@ -413,33 +418,53 @@ This argument has no effect if HEADING is nil or not found.
 
 *** sparkly-see-news =()=
 :PROPERTIES:
-:CUSTOM_ID:          sparkly-see-news
+:CUSTOM_ID:     sparkly-see-news
 :END:
 
 See the News in sparkly's README.org file.
 
 * Contributing
 :PROPERTIES:
-:custom_id:          contributing
+:custom_id:     contributing
 :END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for information about how to contribute to any of my Emacs packages.
 
 * News
 :PROPERTIES:
-:custom_id:          news
+:custom_id:     news
 :END:
+
+** 0.2.1 (unreleased — not yet tagged)
+An input list can now have only zeros.
+
+*** Bug fixes
+
+**** List of 0s is now valid input
+An arithmetic overflow error was happening when a list had only 0s:
+
+#+begin_src emacs-lisp :exports code :eval no
+(sparkly-vs '(0 0 0)) !!> arith-error
+#+end_src
+
+This has now been fixed:
+
+#+begin_src emacs-lisp :exports code :eval no
+(sparkly-vs '(0 0 0)) => "___"
+#+end_src
+
 ** 0.2.0
+
 *** Release
 
 * See also
 :PROPERTIES:
-:custom_id:          see-also
+:custom_id:     see-also
 :END:
 
 ** Other packages
 :PROPERTIES:
-:custom_id:          other-packages
+:custom_id:     other-packages
 :END:
 
 You can integrate =sparkly-vs='s examples into Helpful or Help buffers with another package of mine called [[https://flandrew.srht.site/listful/sw-emacs-democratize.html][Democratize]], which can also integrate examples from =xht=, =dash=, =s=, =f=, and native Emacs libraries.
@@ -448,7 +473,7 @@ And with [[https://flandrew.srht.site/listful/sw-emacs-sparkly-stats.html][Spark
 
 * License
 :PROPERTIES:
-:custom_id:          license
+:custom_id:     license
 :END:
 This project follows the [[https://reuse.software/][REUSE]] [[https://reuse.software/spec][Specification]] ([[https://reuse.software/faq][FAQ]]), which in turn is built upon [[https://spdx.org][SPDX]].
 
