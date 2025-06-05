@@ -235,6 +235,7 @@ _▁▁█▅▃▇▇▃▃▄▂▄▃▃▇▄▂▇▂▆▆▃█▆▁▅�
   (sparkly-vs '( 0  2  4)) => "_▂▄"
   (sparkly-vs '( 2  0  4)) => "▂_▄"
   (sparkly-vs '( 2  4  0)) => "▂▄_"
+  (sparkly-vs '( 0  0  0)) => "___"
 
   ;;;;; Negative numbers are flattened to zero
   (sparkly-vs '(-5  2  4)) => "_▂▄"
@@ -273,6 +274,10 @@ _▁▁█▅▃▇▇▃▃▄▂▄▃▃▇▄▂▇▂▆▆▃█▆▁▅�
   (sparkly--parse '(5 20) :fac 1 :lim 2.5)  => '(2.5 . 0.125)
   (sparkly--parse '(5 20) :lim 2)           => '(2   . 0.1)
   (sparkly--parse '(5 20) :lns 1)           => '(1   . 0.05)
+
+  ;;;; All zero
+  (sparkly--parse '(0 0 0 0) :lns 5)        => '(5   . 0.125)
+  (sparkly--parse '(0 0 0 0))               => '(1   . 0.125)
 
   ;;;; Errors
   (sparkly--parse  [5 20] :lns 4 :fac 1)   !!> error ; not a list
