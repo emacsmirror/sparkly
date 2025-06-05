@@ -146,6 +146,21 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :PROPERTIES:
 :custom_id:          news
 :END:
+** 0.2.1 (unreleased — not yet tagged)
+An input list can now have only zeros.
+*** Bug fixes
+**** List of 0s is now valid input
+An arithmetic overflow error was happening when a list had only 0s:
+
+#+begin_src emacs-lisp
+(sparkly-vs '(0 0 0)) !!> arith-error
+#+end_src
+
+This has now been fixed:
+
+#+begin_src emacs-lisp
+(sparkly-vs '(0 0 0)) => "___"
+#+end_src
 ** 0.2.0
 *** Release
 
