@@ -2,7 +2,7 @@
 # To create README.org and open it, simply C-x C-e right here ^
 #
 #+title:       Sparkly
-#+options:     prop:t  num:nil  eval:no  -:nil  toc:nil
+#+options:     prop:t  num:nil  eval:no  -:nil  toc:nil  timestamp:nil
 #+toc:         headlines t
 
 * A note on spacing
