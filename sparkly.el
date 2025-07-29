@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2023-11-12
-;; Updated:   2025-06-05
+;; Updated:   2025-07-29
 ;; Keywords:  extensions
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.2.1
+;; Package-Version:  0.2.2-git
 ;; Package-Requires: ((emacs "25.1") (dash "2.18") (s "1.4"))
 ;;---------------------------------------------------------------------------
 
@@ -197,13 +197,14 @@ Optional key–value ARGS may be passed. See ‘sparkly-vs’ for KEYS.
 \n(fn LIST &optional KEY-1 VALUE-1 KEY-2 VALUE-2 ...)"
   (-let [(&plist :fac :fit :lim :lns) args]
     ;; Check for errors
-    (or (listp list) (error "%s must be a list" list))
-    (or (booleanp fit) (error "%s must be a boolean" fit))
-    (and lns fac (error "%s and %s are mutually exclusive" lns fac))
-    (dolist (var (list lns fac lim))
-      (or (null var)
-          (and (numberp var) (> var 0))
-          (error "%s, if given, must be a positive number" var)))
+    (or (listp list) (error "%s is not a list" list))
+    (or (booleanp fit) (error "%s must be a boolean" :fit))
+    (and lns fac (error "%s and %s are mutually exclusive params" :lns :fac))
+    (--each `((:lns . ,lns) (:fac . ,fac) (:lim . ,lim))
+      (-let [(k . v) it]
+        (or (null v)
+            (and (numberp v) (> v 0))
+            (error "%s, if given, must be a positive number" k))))
     ;; Produce output
     (let ((max (-max list)))
       (setq fac (or fac (/ 1.0 8)))
