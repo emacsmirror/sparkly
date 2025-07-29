@@ -58,7 +58,7 @@
 ;;;; Libraries
 
 (require 's)
-(require 'dash)
+(require 'dash)      ; ‘-iota’, therefore 2.18+
 (require 'lisp-mnt)  ; ‘lm-summary’, ‘lm-homepage’, ‘lm-version’, ‘lm-header’
 
 
