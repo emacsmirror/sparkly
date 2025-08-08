@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2023-11-12
-;; Updated:   2025-07-29
+;; Updated:   2025-08-08
 ;; Keywords:  extensions
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.2.2
+;; Package-Version:  0.2.3-git
 ;; Package-Requires: ((emacs "25.1") (dash "2.18") (s "1.4"))
 ;;---------------------------------------------------------------------------
 
@@ -207,7 +207,7 @@ Optional key–value ARGS may be passed. See ‘sparkly-vs’ for KEYS.
             (error "%s, if given, must be a positive number" k))))
     ;; Produce output
     (let ((max (-max list)))
-      (setq fac (or fac (/ 1.0 8)))
+      (or   fac (setq fac (/ 1.0 8)))
       (or   lns (setq lns (if (= max 0) 1 (* max fac))))
       (when fit (setq lns (ceiling lns)))
       (when lim (setq lns (min lim lns)))
