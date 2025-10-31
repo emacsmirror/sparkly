@@ -17,7 +17,7 @@ Visual spacing between the lines of multiline sparks can vary from none to tiny 
 
 The monospace font being used is the main reason for such differences. Try them out.
 
-/In browsers, interline spacing might look particularly large./
+*In browsers, interline spacing might look particularly large.*
 
 * Overview
 :PROPERTIES:
@@ -146,7 +146,37 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :PROPERTIES:
 :custom_id:          news
 :END:
-** 0.2.1
+** =0.3.0= (unreleased — not yet tagged)
+:PROPERTIES:
+:custom_id:          news-0.3.0
+:END:
+*** Sparkly News
+This release brings new features. You can now:
+- wrap sparks to the desired width, and
+- change the glyphs that compose the sparks
+
+If you have [[./sw-emacs-democratize.org][Democratize]], run =M-x democratize-library= to update the available examples.
+*** New features
+**** New keys for =sparkly-vs=
+With the new key =:wrp=, you can now wrap long multiline sparks to a specified width.
+
+And with =:wsp= you control the number of empty lines to add between each wrapped spark.
+
+Wrapping is particularly useful for visualizing long sparks that don't fit your screen.
+
+There's also =:bar= now, with which you can pass a string different than "_▁▂▃▄▅▆▇█" to represent your sparks.
+**** New customizable variable =sparkly-bars-user=
+If non-nil, it'll always override "_▁▂▃▄▅▆▇█".
+**** New variable =sparkly-bars=
+Not to be changed directly.
+
+Rather, it can be let-bound around spark-generating code when modification is desired.
+
+See [[#sparkly-vs][sparkly-vs]] docstring for more information, as well as the new examples using it.
+** =0.2.1=
+:PROPERTIES:
+:custom_id:          news-0.2.1
+:END:
 An input list can now have only zeros.
 *** Bug fixes
 **** List of 0s is now valid input
@@ -161,7 +191,10 @@ This has now been fixed:
 #+begin_src emacs-lisp
 (sparkly-vs '(0 0 0)) => "___"
 #+end_src
-** 0.2.0
+** =0.2.0=
+:PROPERTIES:
+:custom_id:          news-0.2.0
+:END:
 *** Release
 
 * See also
