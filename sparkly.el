@@ -337,14 +337,9 @@ This argument has no effect if HEADING is nil or not found."
 
 (defun sparkly--display-org-subtree ()
   "Selectively display org subtree."
-  (let ((cmds '(outline-hide-subtree
-                outline-show-children
-                outline-next-heading
-                outline-show-branches)))
-    (and (fboundp (nth 0 cmds))
-         (fboundp (nth 1 cmds))
-         (fboundp (nth 2 cmds))
-         (fboundp (nth 3 cmds))
+  (let ((cmds '( outline-hide-subtree outline-show-children
+                 outline-next-heading outline-show-branches)))
+    (and (equal (mapcar #'fboundp cmds) '(t t t t))
          (mapc #'funcall cmds))))
 
 (defun sparkly--goto-org-heading (heading &optional narrow)
@@ -353,12 +348,10 @@ This argument has no effect if HEADING is nil or not found."
          (pos (save-match-data
                 (save-excursion
                   (save-restriction
-                    (widen)
-                    (goto-char (point-max))
+                    (widen)  (goto-char (point-max))
                     (re-search-backward hrx nil t 1))))))
     (when pos
-      (widen)
-      (goto-char pos)
+      (widen)  (goto-char pos)
       (if (and narrow (fboundp 'org-narrow-to-subtree))
           (org-narrow-to-subtree)
         (recenter-top-bottom 1))
