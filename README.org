@@ -4,7 +4,7 @@
 
 * A note on spacing
 :PROPERTIES:
-:custom_id:     a-note-on-spacing
+:custom_id:          a-note-on-spacing
 :END:
 
 Visual spacing between the lines of multiline sparks can vary from none to tiny to pronounced.
@@ -14,11 +14,11 @@ Visual spacing between the lines of multiline sparks can vary from none to tiny 
 
 The monospace font being used is the main reason for such differences. Try them out.
 
-/In browsers, interline spacing might look particularly large./
+*In browsers, interline spacing might look particularly large.*
 
 * Overview
 :PROPERTIES:
-:custom_id:     overview
+:custom_id:          overview
 :END:
 
 With Sparkly you can create multiline sparks such as these ones:
@@ -90,7 +90,7 @@ See [[#sparkly-vs][sparkly-vs]] below for more details.
 
 * Installation
 :PROPERTIES:
-:custom_id:     install
+:custom_id:          install
 :END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for the most up-to-date instructions on how to download and install any of my Emacs packages.
@@ -108,7 +108,7 @@ Alternatively, if you don't have =use-package=:
 
 * Summary of callables
 :PROPERTIES:
-:custom_id:     summary-of-callables
+:custom_id:          summary-of-callables
 :END:
 
 Here's an overview of this package's callables:
@@ -137,7 +137,7 @@ Given a list, create its corresponding vertical multiline sparks.
 
 *** sparkly-vi =(list &optional key-1 value-1 key-2 value-2 ...)=
 :PROPERTIES:
-:CUSTOM_ID:     sparkly-vi
+:CUSTOM_ID:          sparkly-vi
 :END:
 
 Insert vertical sparks from LIST at line below point.
@@ -152,7 +152,7 @@ accordingly.
 
 *** sparkly-vs =(list &optional key-1 value-1 key-2 value-2 ...)=
 :PROPERTIES:
-:CUSTOM_ID:     sparkly-vs
+:CUSTOM_ID:          sparkly-vs
 :END:
 
 Create vertical multiline sparks string from LIST.
@@ -164,17 +164,24 @@ Optional key–value ARGS may be passed.
 
 The following KEYS are available:
 
-| KEY  | Explanation             | Default |
-|------+-------------------------+---------|
-| =:fac= | Stretching factor       | 0.125   |
-| =:lns= | Number of lines         | nil     |
-| =:fit= | Whether to round up     | nil     |
-| =:lim= | Maximum number of lines | nil     |
+| KEY  | Explanation                        | Default   |
+|------+------------------------------------+-----------|
+| =:fac= | Stretching factor                  | 0.125     |
+| =:lns= | Number of lines                    | nil       |
+| =:fit= | Whether to round up                | nil       |
+| =:lim= | Maximum number of lines            | nil       |
+|------+------------------------------------+-----------|
+| =:wrp= | Wrap spark at this width           | nil (∞)   |
+| =:wsp= | Empty lines between wrapped sparks | nil (0)   |
+| =:bar= | String to represent spark steps    | _▁▂▃▄▅▆▇█ |
+
 
 Constraints:
 - =:fac= and =:lns= are mutually exclusive
 - values of =:fac=, =:lns=, and =:lim= must be positive numbers
+- values of =:wrp= and =wsp= must be non-negative integers
 - value of =:fit= must be a boolean
+
 
 Details:
 - =:fac= is a stretching factor to apply to all numbers of the list.
@@ -187,6 +194,14 @@ Details:
 - =:lim= is the maximum number of lines allowed;
   this is particularly useful if the input is variable and you want
   to impose a ceiling on how many lines it might end up displaying.
+
+- =:wrp= is the maximum width of the spark block; if 0, or nil, or
+  larger than the spark width, there won't be wrapping.
+
+- =:wsp= is the number of empty lines to add between each wrapped spark.
+
+- =:bar= is a string to represent spark steps.
+
 
 Here's how these values are parsed from input:
 - First, if =:lns= is nil, then:
@@ -201,6 +216,18 @@ Here's how these values are parsed from input:
 - Finally, set =:fac= to (/ =:lns= max 1.0)
 
 This value of =:fac= is then applied to all the numbers.
+
+Sparks will be represented by the first non-nil value in this list:
+  (sparkly-bars  bar  sparkly-bars-user  sparkly-bars-preset)
+
+The last has value "_▁▂▃▄▅▆▇█" and the others start as nil. So:
+- Customizable =sparkly-bars-user= can be set to override the preset.
+- Passing =:bar= as sparkly argument will override both.
+- And let-binding =sparkly-bars= will override all the three.
+
+One advantage of this last one is that it can be wrapped around several
+sparkly expressions. This is particularly useful when modifying it for
+=sparkly-stats-report= (from sparkly-stats package), which see.
 
 #+name: examples-sparkly-vs
 #+begin_src emacs-lisp :exports code :eval no
@@ -285,6 +312,46 @@ This value of =:fac= is then applied to all the numbers.
    ██▄██▃▅▇▁▆▅▃██▁█ ██▅██ █ ██▇█  ██
 ▁▅▅████████████████▆█████▃█▇█████▂██▂"
 
+  ;;;; Here we wrap the previous spark at a maximum width of 10
+  (sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
+                  38 32 79 50 28 84 19 71 69 39 93 75
+                  10 58 20 97 49 44 59 23 07 81 64 06)
+              :lns 4 :wrp 10)
+  => "\
+   ▆  ▅▂
+   █▅ ██
+   ██▄██▃▅
+▁▅▅███████
+     ▂  ▄
+     █  █
+▇▁▆▅▃██▁█
+█████████▆
+   ▇▁   █
+▇▇ ██ ▃ █
+██▅██ █ ██
+█████▃█▇██
+    ▃
+ ▃  █▅
+▇█  ██
+███▂██▂"
+
+  ;;;; Same, but wrapping at 20 and adding two lines between the pieces
+  (sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
+                  38 32 79 50 28 84 19 71 69 39 93 75
+                  10 58 20 97 49 44 59 23 07 81 64 06)
+              :lns 4 :wrp 20 :wsp 2)
+  => "\
+   ▆  ▅▂       ▂  ▄
+   █▅ ██       █  █
+   ██▄██▃▅▇▁▆▅▃██▁█
+▁▅▅████████████████▆
+
+
+   ▇▁   █     ▃
+▇▇ ██ ▃ █  ▃  █▅
+██▅██ █ ██▇█  ██
+█████▃█▇█████▂██▂"
+
   ;;;; And here we fit it to a single line
   (sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
                   38 32 79 50 28 84 19 71 69 39 93 75
@@ -364,22 +431,60 @@ _▁▁█▅▃▇▇▃▃▄▂▄▃▃▇▄▂▇▂▆▆▃█▆▁▅�
  █
 ▄██"  ;<-- max value 6 occupies ~π lines
 
-  ;;;;; Zero shows as an underscore
-  (sparkly-vs '( 0  2  4)) => "_▂▄"
-  (sparkly-vs '( 2  0  4)) => "▂_▄"
-  (sparkly-vs '( 2  4  0)) => "▂▄_"
-  (sparkly-vs '( 0  0  0)) => "___"
-
-  ;;;;; Negative numbers are flattened to zero
-  (sparkly-vs '(-5  2  4)) => "_▂▄"
-  (sparkly-vs '( 2 -5  4)) => "▂_▄"
-  (sparkly-vs '( 2  4 -5)) => "▂▄_"
-
   ;;;;; Empty list returns empty string
   (sparkly-vs '())         => ""
   (sparkly-vs '() :lns 2)  => ""
   (sparkly-vs '() :lim 2)  => ""
   (sparkly-vs '() :fit t)  => ""
+
+  ;;;;; Negative numbers are flattened to zero...
+  (sparkly-vs '(-5  2  4)) => "_▂▄"
+  (sparkly-vs '( 2 -5  4)) => "▂_▄"
+  (sparkly-vs '( 2  4 -5)) => "▂▄_"
+
+  ;;;;; ...and zero shows as low line
+  (sparkly-vs '( 0  2  4)) => "_▂▄"
+  (sparkly-vs '( 2  0  4)) => "▂_▄"
+  (sparkly-vs '( 2  4  0)) => "▂▄_"
+  (sparkly-vs '( 0  0  0)) => "___"
+
+  ;;;;; But you can override that — the whole bars, actually
+  ;;;;;; by customizing sparkly-bars-user               (overrides _▁▂▃▄▅▆▇█)
+  ;;       (no examples)                                sparkly-bars-preset^
+
+  ;;;;;; by passing a value to :bar                          (overrides both)
+  ;;;;;;; Default
+  (sparkly-vs '(0 4 0 0 2 7 0))                                   => "_▄__▂▇_"
+  ;;;;;;; Replace the zero: from "_" to " "
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar " ▁▂▃▄▅▆▇█")                  => " ▄  ▂▇"
+  ;;;;;;; Replace the zero: from "_" to "."
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar ".▁▂▃▄▅▆▇█")                  => ".▄..▂▇."
+  ;;;;;;; Replace the zero: from "_" to "▁" by removing the first
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar "▁▂▃▄▅▆▇█")                   => "▁▅▁▁▃█▁"
+  ;;;;;;; Build it with 5 instead of 9
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar "_▂▄▆█")
+  => "\
+     ▆
+_█__▄█_"
+
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar " ░▒▓█")
+  => "\
+     ▓
+ █  ▒█"
+
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar "○◔◑◕●")
+  => "\
+     ◕
+○●○○◑●○"
+
+  ;;;;;; by let-binding sparkly-bars                          (overrides all)
+  (let ((sparkly-bars " ▁▂▃▄▅▆▇█"))
+    (sparkly-vs '(0 4 0 0 2 7 0)))
+  => " ▄  ▂▇"
+
+  (let ((sparkly-bars ".▁▂▃▄▅▆▇█"))
+    (sparkly-vs '(0 4 0 0 2 7 0) :bar "_▂▄▆█"))
+  => ".▄..▂▇."
 
   ;;;; Errors
   (sparkly-vs  [5 20] :lns 4 :fac 1) !!> error ; not a list
@@ -401,7 +506,7 @@ Commands to open sparkly's README.org. Optionally, find things in it.
 
 *** sparkly-see-readme =(&optional heading narrow)=
 :PROPERTIES:
-:CUSTOM_ID:     sparkly-see-readme
+:CUSTOM_ID:          sparkly-see-readme
 :END:
 
 Open sparkly's README.org file.
@@ -418,24 +523,60 @@ This argument has no effect if HEADING is nil or not found.
 
 *** sparkly-see-news =()=
 :PROPERTIES:
-:CUSTOM_ID:     sparkly-see-news
+:CUSTOM_ID:          sparkly-see-news
 :END:
 
 See the News in sparkly's README.org file.
 
 * Contributing
 :PROPERTIES:
-:custom_id:     contributing
+:custom_id:          contributing
 :END:
 
 See my page [[https://flandrew.srht.site/listful/software.html][Software]] for information about how to contribute to any of my Emacs packages.
 
 * News
 :PROPERTIES:
-:custom_id:     news
+:custom_id:          news
 :END:
 
-** 0.2.1
+** =0.3.0= (unreleased — not yet tagged)
+:PROPERTIES:
+:custom_id:          news-0.3.0
+:END:
+
+*** Sparkly News
+This release brings new features. You can now:
+- wrap sparks to the desired width, and
+- change the glyphs that compose the sparks
+
+If you have [[./sw-emacs-democratize.org][Democratize]], run =M-x democratize-library= to update the available examples.
+
+*** New features
+
+**** New keys for =sparkly-vs=
+With the new key =:wrp=, you can now wrap long multiline sparks to a specified width.
+
+And with =:wsp= you control the number of empty lines to add between each wrapped spark.
+
+Wrapping is particularly useful for visualizing long sparks that don't fit your screen.
+
+There's also =:bar= now, with which you can pass a string different than "_▁▂▃▄▅▆▇█" to represent your sparks.
+
+**** New customizable variable =sparkly-bars-user=
+If non-nil, it'll always override "_▁▂▃▄▅▆▇█".
+
+**** New variable =sparkly-bars=
+Not to be changed directly.
+
+Rather, it can be let-bound around spark-generating code when modification is desired.
+
+See [[#sparkly-vs][sparkly-vs]] docstring for more information, as well as the new examples using it.
+
+** =0.2.1=
+:PROPERTIES:
+:custom_id:          news-0.2.1
+:END:
 An input list can now have only zeros.
 
 *** Bug fixes
@@ -453,18 +594,21 @@ This has now been fixed:
 (sparkly-vs '(0 0 0)) => "___"
 #+end_src
 
-** 0.2.0
+** =0.2.0=
+:PROPERTIES:
+:custom_id:          news-0.2.0
+:END:
 
 *** Release
 
 * See also
 :PROPERTIES:
-:custom_id:     see-also
+:custom_id:          see-also
 :END:
 
 ** Other packages
 :PROPERTIES:
-:custom_id:     other-packages
+:custom_id:          other-packages
 :END:
 
 You can integrate =sparkly-vs='s examples into Helpful or Help buffers with another package of mine called [[https://flandrew.srht.site/listful/sw-emacs-democratize.html][Democratize]], which can also integrate examples from =xht=, =dash=, =s=, =f=, and native Emacs libraries.
@@ -473,7 +617,7 @@ And with [[https://flandrew.srht.site/listful/sw-emacs-sparkly-stats.html][Spark
 
 * License
 :PROPERTIES:
-:custom_id:     license
+:custom_id:          license
 :END:
 This project follows the [[https://reuse.software/][REUSE]] [[https://reuse.software/spec][Specification]] ([[https://reuse.software/faq][FAQ]]), which in turn is built upon [[https://spdx.org][SPDX]].
 
