@@ -152,6 +152,46 @@
    ██▄██▃▅▇▁▆▅▃██▁█ ██▅██ █ ██▇█  ██
 ▁▅▅████████████████▆█████▃█▇█████▂██▂"
 
+  ;;;; Here we wrap the previous spark at a maximum width of 10
+  (sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
+                  38 32 79 50 28 84 19 71 69 39 93 75
+                  10 58 20 97 49 44 59 23 07 81 64 06)
+              :lns 4 :wrp 10)
+  => "\
+   ▆  ▅▂
+   █▅ ██
+   ██▄██▃▅
+▁▅▅███████
+     ▂  ▄
+     █  █
+▇▁▆▅▃██▁█
+█████████▆
+   ▇▁   █
+▇▇ ██ ▃ █
+██▅██ █ ██
+█████▃█▇██
+    ▃
+ ▃  █▅
+▇█  ██
+███▂██▂"
+
+  ;;;; Same, but wrapping at 20 and adding two lines between the pieces
+  (sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
+                  38 32 79 50 28 84 19 71 69 39 93 75
+                  10 58 20 97 49 44 59 23 07 81 64 06)
+              :lns 4 :wrp 20 :wsp 2)
+  => "\
+   ▆  ▅▂       ▂  ▄
+   █▅ ██       █  █
+   ██▄██▃▅▇▁▆▅▃██▁█
+▁▅▅████████████████▆
+
+
+   ▇▁   █     ▃
+▇▇ ██ ▃ █  ▃  █▅
+██▅██ █ ██▇█  ██
+█████▃█▇█████▂██▂"
+
   ;;;; And here we fit it to a single line
   (sparkly-vs '(3 14 15 92 65 35 89 79 32 38 46 26 43
                   38 32 79 50 28 84 19 71 69 39 93 75
@@ -231,22 +271,60 @@ _▁▁█▅▃▇▇▃▃▄▂▄▃▃▇▄▂▇▂▆▆▃█▆▁▅�
  █
 ▄██"  ;<-- max value 6 occupies ~π lines
 
-  ;;;;; Zero shows as an underscore
-  (sparkly-vs '( 0  2  4)) => "_▂▄"
-  (sparkly-vs '( 2  0  4)) => "▂_▄"
-  (sparkly-vs '( 2  4  0)) => "▂▄_"
-  (sparkly-vs '( 0  0  0)) => "___"
-
-  ;;;;; Negative numbers are flattened to zero
-  (sparkly-vs '(-5  2  4)) => "_▂▄"
-  (sparkly-vs '( 2 -5  4)) => "▂_▄"
-  (sparkly-vs '( 2  4 -5)) => "▂▄_"
-
   ;;;;; Empty list returns empty string
   (sparkly-vs '())         => ""
   (sparkly-vs '() :lns 2)  => ""
   (sparkly-vs '() :lim 2)  => ""
   (sparkly-vs '() :fit t)  => ""
+
+  ;;;;; Negative numbers are flattened to zero...
+  (sparkly-vs '(-5  2  4)) => "_▂▄"
+  (sparkly-vs '( 2 -5  4)) => "▂_▄"
+  (sparkly-vs '( 2  4 -5)) => "▂▄_"
+
+  ;;;;; ...and zero shows as low line
+  (sparkly-vs '( 0  2  4)) => "_▂▄"
+  (sparkly-vs '( 2  0  4)) => "▂_▄"
+  (sparkly-vs '( 2  4  0)) => "▂▄_"
+  (sparkly-vs '( 0  0  0)) => "___"
+
+  ;;;;; But you can override that — the whole bars, actually
+  ;;;;;; by customizing sparkly-bars-user               (overrides _▁▂▃▄▅▆▇█)
+  ;;       (no examples)                                sparkly-bars-preset^
+
+  ;;;;;; by passing a value to :bar                          (overrides both)
+  ;;;;;;; Default
+  (sparkly-vs '(0 4 0 0 2 7 0))                                   => "_▄__▂▇_"
+  ;;;;;;; Replace the zero: from "_" to " "
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar " ▁▂▃▄▅▆▇█")                  => " ▄  ▂▇"
+  ;;;;;;; Replace the zero: from "_" to "."
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar ".▁▂▃▄▅▆▇█")                  => ".▄..▂▇."
+  ;;;;;;; Replace the zero: from "_" to "▁" by removing the first
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar "▁▂▃▄▅▆▇█")                   => "▁▅▁▁▃█▁"
+  ;;;;;;; Build it with 5 instead of 9
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar "_▂▄▆█")
+  => "\
+     ▆
+_█__▄█_"
+
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar " ░▒▓█")
+  => "\
+     ▓
+ █  ▒█"
+
+  (sparkly-vs '(0 4 0 0 2 7 0) :bar "○◔◑◕●")
+  => "\
+     ◕
+○●○○◑●○"
+
+  ;;;;;; by let-binding sparkly-bars                          (overrides all)
+  (let ((sparkly-bars " ▁▂▃▄▅▆▇█"))
+    (sparkly-vs '(0 4 0 0 2 7 0)))
+  => " ▄  ▂▇"
+
+  (let ((sparkly-bars ".▁▂▃▄▅▆▇█"))
+    (sparkly-vs '(0 4 0 0 2 7 0) :bar "_▂▄▆█"))
+  => ".▄..▂▇."
 
   ;;;; Errors
   (sparkly-vs  [5 20] :lns 4 :fac 1) !!> error ; not a list
@@ -259,36 +337,41 @@ _▁▁█▅▃▇▇▃▃▄▂▄▃▃▇▄▂▇▂▆▆▃█▆▁▅�
   (sparkly-vs '(5 20) :fac -1)       !!> error
   (sparkly-vs '(5 20) :lim -1)       !!> error)
 
-(exemplify-ert sparkly--parse-ops
-  ;;;; Combinations                              lns   fac
-  (sparkly--parse '(5 20) :fac 1)           => '(20  . 1.0)
-  (sparkly--parse '(5 20) :fac 0.375)       => '(7.5 . 0.375)
-  (sparkly--parse '(5 20) :lns 7.5)         => '(7.5 . 0.375)
-  (sparkly--parse '(5 20) :fac 1 :lim 5)    => '(5   . 0.25)
-  (sparkly--parse '(5 20) :lns 4)           => '(4   . 0.2)
-  (sparkly--parse '(5 20) :fac 1 :lim 3)    => '(3   . 0.15)
-  (sparkly--parse '(5 20) :lns 4 :lim 3)    => '(3   . 0.15)
-  (sparkly--parse '(5 20) :fit t)           => '(3   . 0.15)
-  (sparkly--parse '(5 20) :fit nil)         => '(2.5 . 0.125)
-  (sparkly--parse '(5 20))                  => '(2.5 . 0.125)
-  (sparkly--parse '(5 20) :fac 1 :lim 2.5)  => '(2.5 . 0.125)
-  (sparkly--parse '(5 20) :lim 2)           => '(2   . 0.1)
-  (sparkly--parse '(5 20) :lns 1)           => '(1   . 0.05)
+(exemplify-ert sparkly--parse
+  ;;;; Combinations                             lns fac   wrp wsp bar
+  (sparkly--parse '(5 20) :fac 1)          => '(20  1.0   nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :fac 0.375)      => '(7.5 0.375 nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :lns 7.5)        => '(7.5 0.375 nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :fac 1 :lim 5)   => '(5   0.25  nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :lns 4)          => '(4   0.2   nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :fac 1 :lim 3)   => '(3   0.15  nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :lns 4 :lim 3)   => '(3   0.15  nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :fit t)          => '(3   0.15  nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :fit nil)        => '(2.5 0.125 nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20))                 => '(2.5 0.125 nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :fac 1 :lim 2.5) => '(2.5 0.125 nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :lim 2)          => '(2   0.1   nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :lns 1)          => '(1   0.05  nil nil "_▁▂▃▄▅▆▇█")
 
-  ;;;; All zero
-  (sparkly--parse '(0 0 0 0) :lns 5)        => '(5   . 0.125)
-  (sparkly--parse '(0 0 0 0))               => '(1   . 0.125)
+  (sparkly--parse '(5 20) :lns 1 :wrp 100)      => '(1 0.05 100 nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :lns 1 :wrp 8 :wsp 1) => '(1 0.05   8   1 "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(5 20) :lns 1 :bar "_▂▄▆█")  => '(1 0.05 nil nil "_▂▄▆█")
+
+  ;;;; All values are zero
+  (sparkly--parse '(0 0 0 0) :lns 5) => '(5 0.125 nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(0 0 0 0))        => '(1 0.125 nil nil "_▁▂▃▄▅▆▇█")
+  (sparkly--parse '(0 0 0 0) :wrp 2) => '(1 0.125   2 nil "_▁▂▃▄▅▆▇█")
 
   ;;;; Errors
-  (sparkly--parse  [5 20] :lns 4 :fac 1)   !!> error ; not a list
-  (sparkly--parse '(5 20) :lns 4 :fac 1)   !!> error ; mutually exclusive
-  (sparkly--parse '(5 20) :fit 2)          !!> error ; not a boolean
-  (sparkly--parse '(5 20) :lns 0)          !!> error ; ≤ 0
-  (sparkly--parse '(5 20) :fac 0)          !!> error
-  (sparkly--parse '(5 20) :lim 0)          !!> error
-  (sparkly--parse '(5 20) :lns -1)         !!> error
-  (sparkly--parse '(5 20) :fac -1)         !!> error
-  (sparkly--parse '(5 20) :lim -1)         !!> error)
+  (sparkly--parse  [5 20] :lns 4 :fac 1)       !!> error ; not a list
+  (sparkly--parse '(5 20) :lns 4 :fac 1)       !!> error ; mutually exclusive
+  (sparkly--parse '(5 20) :fit 2)              !!> error ; not a boolean
+  (sparkly--parse '(5 20) :lns 0)              !!> error ; ≤ 0
+  (sparkly--parse '(5 20) :fac 0)              !!> error
+  (sparkly--parse '(5 20) :lim 0)              !!> error
+  (sparkly--parse '(5 20) :lns -1)             !!> error
+  (sparkly--parse '(5 20) :fac -1)             !!> error
+  (sparkly--parse '(5 20) :lim -1)             !!> error)
 
 
 ;;;; Wrapping up
