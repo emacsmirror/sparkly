@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2023-11-12
-;; Updated:   2025-08-08
+;; Updated:   2025-10-31
 ;; Keywords:  extensions
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.2.3
+;; Package-Version:  0.3-git
 ;; Package-Requires: ((emacs "25.1") (dash "2.18") (s "1.4"))
 ;;---------------------------------------------------------------------------
 
@@ -89,6 +89,23 @@
   :link  `(file-link :tag "README.org" ,sparkly--readme-org)
   :link  `(url-link  :tag "Homepage"   ,sparkly--homepage))
 
+(defcustom sparkly-bars-user nil
+  "User-defined default string for spark steps.
+If non-nil, it'll always override ‘sparkly-bars-preset’."
+  :package-version '(sparkly "0.3.0")
+  :type 'string)
+
+
+;;;; Other variables
+
+(defvar sparkly-bars-preset "_▁▂▃▄▅▆▇█"
+  "Preset default string to represent spark steps.")
+
+(defvar sparkly-bars nil
+  "Actual string that will be used to represent spark steps.
+This variable should not be directly changed. Rather, it should be
+let-bound around spark-generating code when modification is desired.")
+
 
 ;;;; Functions
 ;;;;; Description macro
@@ -132,17 +149,24 @@ Optional key–value ARGS may be passed.
 
 The following KEYS are available:
 
-  | KEY  | Explanation             | Default |
-  |------+-------------------------+---------|
-  | `:fac' | Stretching factor       | 0.125   |
-  | `:lns' | Number of lines         | nil     |
-  | `:fit' | Whether to round up     | nil     |
-  | `:lim' | Maximum number of lines | nil     |
+  | KEY    | Explanation                        | Default   |
+  |--------+------------------------------------+-----------|
+  | `:fac' | Stretching factor                  | 0.125     |
+  | `:lns' | Number of lines                    | nil       |
+  | `:fit' | Whether to round up                | nil       |
+  | `:lim' | Maximum number of lines            | nil       |
+  |--------+------------------------------------+-----------|
+  | `:wrp' | Wrap spark at this width           | nil (∞)   |
+  | `:wsp' | Empty lines between wrapped sparks | nil (0)   |
+  | `:bar' | String to represent spark steps    | _▁▂▃▄▅▆▇█ |
+
 
 Constraints:
 - `:fac' and `:lns' are mutually exclusive
 - values of `:fac', `:lns', and `:lim' must be positive numbers
+- values of `:wrp' and `wsp' must be non-negative integers
 - value of `:fit' must be a boolean
+
 
 Details:
 - `:fac' is a stretching factor to apply to all numbers of the list.
@@ -155,6 +179,14 @@ Details:
 - `:lim' is the maximum number of lines allowed;
   this is particularly useful if the input is variable and you want
   to impose a ceiling on how many lines it might end up displaying.
+
+- `:wrp' is the maximum width of the spark block; if 0, or nil, or
+  larger than the spark width, there won't be wrapping.
+
+- `:wsp' is the number of empty lines to add between each wrapped spark.
+
+- `:bar' is a string to represent spark steps.
+
 
 Here's how these values are parsed from input:
 - First, if `:lns' is nil, then:
@@ -170,49 +202,86 @@ Here's how these values are parsed from input:
 
 This value of `:fac' is then applied to all the numbers.
 
+Sparks will be represented by the first non-nil value in this list:
+  (sparkly-bars  bar  sparkly-bars-user  sparkly-bars-preset)
+
+The last has value \"_▁▂▃▄▅▆▇█\" and the others start as nil. So:
+- Customizable ‘sparkly-bars-user’ can be set to override the preset.
+- Passing `:bar' as sparkly argument will override both.
+- And let-binding ‘sparkly-bars’ will override all the three.
+
+One advantage of this last one is that it can be wrapped around several
+sparkly expressions. This is particularly useful when modifying it for
+‘sparkly-stats-report’ (from sparkly-stats package), which see.
+
 \(fn LIST &optional KEY-1 VALUE-1 KEY-2 VALUE-2 ...)"
   (if (null list) ""
-    (-let [(lns . fac) (apply #'sparkly--parse list args)]
-      (let* ((num2ls (lambda (num)
-                       (let ((norm (round (* 8 fac num))))
+    (-let [(lns fac wrp wsp bar) (apply #'sparkly--parse list args)]
+      (let* ((barwid (1- (length bar)))              ; 1- number of glyphs
+             (barzer (substring bar 0 1))            ; first glyph: the zero
+             (baremp (concat " " (substring bar 1))) ; first glyph made " "
+             (num2ls (lambda (num)
+                       (let ((norm (round (* barwid fac num))))
                          (--map (number-to-string
-                                 (let ((Δ (- norm (* 8 it))))
-                                   (if (>= Δ 8) 8 (if (<= Δ 0) 0 Δ))))
+                                 (let ((Δ (- norm (* barwid it))))
+                                   (if (>= Δ barwid) barwid (if (<= Δ 0) 0 Δ))))
                                 (-iota (ceiling lns))))))
              (sparkl (-map num2ls list))
              (sparkn (apply #'-zip-lists sparkl))
-             (sparka (-zip-pair (-map #'number-to-string (-iota 9))
-                                (-map #'string " ▁▂▃▄▅▆▇█")))
+             (sparka (-zip-pair (-map #'number-to-string (-iota (1+ barwid)))
+                                (-map #'string baremp)))
              (sparks (--map (s-replace-all sparka (s-join "" it))
-                            sparkn)))
-        ;; The bottom line (and only it) will have underscores for 0
-        (setcar sparks (s-replace " " "_" (car sparks)))
-        ;; We can now remove trailing spaces on all lines and finish
-        (--tree-mapreduce (s-trim-right it) (concat it "\n" acc)
-                          (nreverse sparks))))))
+                            sparkn))
+             (linlen (length (car sparks))))
+        ;; The bottom line (and only it) will have the 0s replaced
+        (setcar sparks (s-replace " " barzer (car sparks)))
+        (setq sparks (nreverse sparks))
+        ;; We can now possibly wrap, remove trailing spaces, and finish
+        (when (or (null wrp) (= wrp 0) (> wrp linlen))
+          (setq wrp linlen))
+        (s-trim-right
+         (with-output-to-string
+           (dolist (sub (sparkly--partition-steps linlen wrp))
+             (dolist (lin sparks)
+               (princ (s-trim-right (apply #'substring lin sub)))
+               (terpri))
+             (dotimes (_i (or wsp 0)) (terpri)))))))))
+
+(defun sparkly--partition-steps (len wrp)
+  "Create partition steps for string length LEN and wrapping at WRP."
+  (let ((max (* wrp (/ (1- len) wrp))))
+    (-partition-all-in-steps 2 1 (number-sequence 0 max wrp))))
 
 (defun sparkly--parse (list &rest args)
-  "Parse LIST. Return (LNS . FAC).
+  "Parse LIST. Return (LNS FAC WRP WSP BAR).
 Optional key–value ARGS may be passed. See ‘sparkly-vs’ for KEYS.
 \n(fn LIST &optional KEY-1 VALUE-1 KEY-2 VALUE-2 ...)"
-  (-let [(&plist :fac :fit :lim :lns) args]
+  (-let [(&plist :fac :fit :lim :lns :wrp :wsp :bar) args]
     ;; Check for errors
-    (or (listp list) (error "%s is not a list" list))
-    (or (booleanp fit) (error "%s must be a boolean" :fit))
+    (or (listp    list) (error "%s must be a list"    list))
+    (or (booleanp  fit) (error "%s must be a boolean" :fit))
     (and lns fac (error "%s and %s are mutually exclusive params" :lns :fac))
-    (--each `((:lns . ,lns) (:fac . ,fac) (:lim . ,lim))
-      (-let [(k . v) it]
+    (--each `((:lns ,lns) (:fac ,fac) (:lim ,lim))
+      (-let [(k v) it]
         (or (null v)
             (and (numberp v) (> v 0))
             (error "%s, if given, must be a positive number" k))))
+    (--each `((:wrp ,wrp) (:wsp ,wsp))
+      (-let [(k v) it]
+        (or (null v)
+            (and (integerp v) (>= v 0))
+            (error "%s, if given, must be a non-negative integer" k))))
+    (or (null bar) (stringp bar)
+        (error "%s, if given, must be a string" :bar))
     ;; Produce output
     (let ((max (-max list)))
-      (or   fac (setq fac (/ 1.0 8)))
+      (setq bar (or sparkly-bars bar sparkly-bars-user sparkly-bars-preset))
+      (or   fac (setq fac (/ 1.0 (1- (length bar)))))
       (or   lns (setq lns (if (= max 0) 1 (* max fac))))
       (when fit (setq lns (ceiling lns)))
       (when lim (setq lns (min lim lns)))
       (when (> max 0) (setq fac (/ lns max 1.0)))
-      (cons lns fac))))
+      (list lns fac wrp wsp bar))))
 
 (defun sparkly--smart-insert (string)
   "Insert STRING into line after point without indenting."
