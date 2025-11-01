@@ -5,19 +5,16 @@
 #+options:     prop:t  num:nil  eval:no  -:nil  toc:nil  timestamp:nil
 #+toc:         headlines t
 
-* A note on spacing
+* Fonts matter
 :PROPERTIES:
-:custom_id:          a-note-on-spacing
+:custom_id:          fonts-matter
 :END:
 
-Visual spacing between the lines of multiline sparks can vary from none to tiny to pronounced.
-- When none, you can't quite see where one line ends and the other begins.
-  This may or may not be desirable, depending on taste and use case.
-- A division between columns might also be noticeable.
+The *monospace font* that you choose can make a big difference on how your sparks look. Try them out.
 
-The monospace font being used is the main reason for such differences. Try them out.
+More [[#details-about-fonts][details about fonts]] are available further below.
 
-*In browsers, interline spacing might look particularly large.*
+*In browsers, the space between lines may look particularly large.*
 
 * Overview
 :PROPERTIES:
@@ -109,6 +106,64 @@ Alternatively, if you don't have =use-package=:
 (require 'sparkly)
 #+end_src
 
+* Customization
+:PROPERTIES:
+:custom_id:          customization
+:END:
+
+You can globally customize the bars' glyphs with, for example:
+
+#+begin_src emacs-lisp :exports code
+(use-package sparkly
+  :demand t
+  :custom ; preset: "_▁▂▃▄▅▆▇█"    (default value)
+  ;; could also be: ".▁▂▃▄▅▆▇█"    (dot for 0)
+  ;;                " ▁▂▃▄▅▆▇█"    (empty for 0)
+  (sparkly-bars-user "▁▂▃▄▅▆▇█")) ;(9→8 steps)
+;;           shorter^
+#+end_src
+
+Besides that, you'll want to check the monospace font you're using.
+
+** Details about fonts
+:PROPERTIES:
+:custom_id:          details-about-fonts
+:END:
+
+The *monospace font* that you choose can make a big difference on how your sparks look. Try them out.
+
+Three issues are noteworthy here: *space between lines*, *space between columns*, and *alignment at the base*.
+
+1. Visual spacing between the lines of multiline sparks can vary from none to tiny to pronounced.
+   - When none, you can't quite see where one line ends and the other begins.
+   - When tiny, you see a very thin horizontal line of discontinuity separating lines.
+   - When pronounced, you see a sizable gap between the lines.
+
+2. A division between columns might also be noticeable in some fonts.
+
+3. Finally, not every font aligns the low line with the base of the blocks, with the result that this:
+
+   #+begin_example
+                ▄
+      ▂         █
+   ___█▁_█_▂_▇_██▄_▆__
+   #+end_example
+
+   might not show up with a straight line at the base from beginning to end.
+
+Multiline sparks look better when:
+- the space between lines is none or tiny (gaps look bad);
+- the space between columns is none; and
+- the low line (default glyph to represent zero) perfectly aligns with the base of blocks.
+
+I sampled a few popular monospace fonts to see how they looked. In particular:
+- The only one that perfectly matched these three requirements was the =DejaVu Sans Mono=.
+- =Liberation Mono= and =Noto Mono= had no spacing issues, but base alignment is imperfect.
+- =Noto Sans Mono= had the worst result: it lacks base alignment, and the gap between lines is huge.
+
+If your only issue is base alignment, and you don't want to change fonts, you can replace the
+default glyph for zero (low line: "_") by [[#customization][customizing]] =sparkly-bars-user=.
+
 * Summary of callables
 :PROPERTIES:
 :custom_id:          summary-of-callables
@@ -146,6 +201,12 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :PROPERTIES:
 :custom_id:          news
 :END:
+** =0.3.1= (unreleased — not yet tagged)
+:PROPERTIES:
+:custom_id:          news-0.3.1
+:END:
+*** Sparkly News
+This release brings improved documentation about [[#customization][customizing]] Sparkly and [[#details-about-fonts][details about fonts]].
 ** =0.3.0=
 :PROPERTIES:
 :custom_id:          news-0.3.0
