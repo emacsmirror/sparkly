@@ -200,7 +200,7 @@
   =>  "\
 _▁▁█▅▃▇▇▃▃▄▂▄▃▃▇▄▂▇▂▆▆▃█▆▁▅▂█▄▄▅▂▁▇▅_"
 
-  ;;;; "Natural" sizes with :fac 1
+  ;;;; You can have "natural" sizes with :fac 1
   (let* ((π float-pi)  ; 3.141592653589793
          (e float-e)   ; 2.718281828459045
          (m (* π e))   ; 8.539734222673566
