@@ -201,6 +201,47 @@ See my page [[https://flandrew.srht.site/listful/software.html][Software]] for i
 :PROPERTIES:
 :custom_id:          news
 :END:
+** =0.3.2= (unreleased — not yet tagged)
+:PROPERTIES:
+:custom_id:          news-0.3.2
+:END:
+*** Sparkly News
+Pieces are now tightly packed when multiline sparks are wrapped.
+*** Enhancements
+**** Wrapped pieces are now tightly packed
+*Up to here*, when wrapping a multiline spark, every piece would take the total number of lines.
+
+For example, consider this 12-column specimen:
+#+begin_example
+       ▅        ; 6
+       █        ; 5
+      ▃█        ; 4
+  ▂ ▃ ██        ; 3
+▂▇█ █ ██        ; 2
+███▄████▁▄▁▄    ; 1
+#+end_example
+
+If we wrapped it in three pieces of four, each piece would use six lines.
+This would take 3×6 = 18 lines of your screen.
+
+*Now* the three pieces wrap tightly, taking only 3+6+1 = 10 lines:
+
+#+begin_src emacs-lisp
+(sparkly-vi '(10 15 18 4 19 8 27 45 1 4 1 4) :wrp 4)
+  ▂     ; 10
+▂▇█     ; 9
+███▄    ; 8
+   ▅    ; 7
+   █    ; 6
+  ▃█    ; 5
+▃ ██    ; 4
+█ ██    ; 3
+████    ; 2
+▁▄▁▄    ; 1
+#+end_src
+
+This is unrelated with the number of empty lines /between/ pieces,
+which still defaults to 0 and still can be changed with the =:wsp= key.
 ** =0.3.1=
 :PROPERTIES:
 :custom_id:          news-0.3.1
