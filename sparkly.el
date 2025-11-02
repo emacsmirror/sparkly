@@ -5,11 +5,11 @@
 ;;---------------------------------------------------------------------------
 ;; Author:    flandrew
 ;; Created:   2023-11-12
-;; Updated:   2025-11-01
+;; Updated:   2025-11-02
 ;; Keywords:  extensions
 ;; Homepage:  <https://flandrew.srht.site/listful/software.html>
 ;;---------------------------------------------------------------------------
-;; Package-Version:  0.3.1
+;; Package-Version:  0.3.2-git
 ;; Package-Requires: ((emacs "25.1") (dash "2.18") (s "1.4"))
 ;;---------------------------------------------------------------------------
 
@@ -243,8 +243,8 @@ sparkly expressions. This is particularly useful when modifying it for
          (with-output-to-string
            (dolist (sub (sparkly--partition-steps linlen wrp))
              (dolist (lin sparks)
-               (princ (s-trim-right (apply #'substring lin sub)))
-               (terpri))
+               (--> (s-trim-right (apply #'substring lin sub))
+                    (unless (s-blank? it) (princ it) (terpri))))
              (dotimes (_i (or wsp 0)) (terpri)))))))))
 
 (defun sparkly--partition-steps (len wrp)

@@ -223,6 +223,48 @@ _▁▁█▅▃▇▇▃▃▄▂▄▃▃▇▄▂▇▂▆▆▃█▆▁▅�
 ██ ██ ▁  ██
 ██_██_█▃_██_"
 
+  ;;;; Wrapping removes any empty lines at the top of pieces,
+  ;;;; which makes the output tight. For example:
+  ;;;;; Here, the edges have many empty lines at their top
+  (sparkly-vs '(10 15 18 4 19 8 27 45 1 4 1 4))
+  => "\
+       ▅
+       █
+      ▃█
+  ▂ ▃ ██
+▂▇█ █ ██
+███▄████▁▄▁▄"
+
+  ;;;;; But when wrapping, each piece is tightly packed
+  (sparkly-vs '(10 15 18 4 19 8 27 45 1 4 1 4) :wrp 4)
+  => "\
+  ▂
+▂▇█
+███▄
+   ▅
+   █
+  ▃█
+▃ ██
+█ ██
+████
+▁▄▁▄"
+
+  ;;;;; Yet you can add empty lines between pieces, if you want
+  (sparkly-vs '(10 15 18 4 19 8 27 45 1 4 1 4) :wrp 4 :wsp 1)
+  => "\
+  ▂
+▂▇█
+███▄
+
+   ▅
+   █
+  ▃█
+▃ ██
+█ ██
+████
+
+▁▄▁▄"
+
   ;;;; Additional simple examples
   ;;;;; Naturally uses 2.5 lines
   (sparkly-vs '(5 10 20)) => "\
